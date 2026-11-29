@@ -1,7 +1,7 @@
 // Casos FC-1 a FC-7 de e2e/casos.md: la cartelera como el wireframe (E4-10.9). Lo que ya prueba
 // PHPUnit (los grupos en orden, el resumen y «Filtrar» sin JavaScript) no se repite: acá va lo que
 // depende del ancho y del JavaScript, que pliega la columna en el celular. Sin sesión.
-import { testSinSesion as test, expect } from '../ayudas.js';
+import { testSinSesion as test, expect, localidadConFunciones } from '../ayudas.js';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -71,13 +71,13 @@ test('FC-4 · quitar una etiqueta con Enter filtra sin recargar y el foco no se 
 
 test('FC-5 · elegir un filtro en la columna agrega su etiqueta, sin recargar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/cartelera');
+  const localidad = await localidadConFunciones(page);
   await page.evaluate(() => { window.sinRecargar = true; });
   await expect(page.locator('[data-filtros-activos]')).toBeHidden();
 
-  await page.getByLabel('Localidad', { exact: true }).selectOption('Luján');
+  await page.getByLabel('Localidad', { exact: true }).selectOption(localidad);
 
-  await expect(page.getByRole('link', { name: 'Quitar el filtro Localidad: Luján' })).toBeVisible();
+  await expect(page.getByRole('link', { name: `Quitar el filtro Localidad: ${localidad}` })).toBeVisible();
   await expect(page.locator('[data-filtros-activos] a[data-quitar-todos]')).toHaveAttribute('href', '/cartelera');
   await expect(columna(page).locator('summary')).toHaveText('Filtros (1)');
   expect(await page.evaluate(() => window.sinRecargar)).toBe(true);

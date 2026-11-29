@@ -142,6 +142,23 @@ export async function buscarFuncionReservable(page, minimo = 3, { todoElTope = f
 }
 
 /**
+ * Una localidad que hoy tiene funciones en la cartelera: la primera del filtro «Localidad», que
+ * lista sólo las que tienen funciones por venir. Las pruebas que filtran por localidad la usan en vez
+ * de un nombre fijo, porque qué localidades quedan depende de la fecha en que se corre: con
+ * «Luján» escrito a mano, fallaban cuando pasaban las funciones de los datos de prueba de ahí.
+ */
+export async function localidadConFunciones(page) {
+  await page.goto('/cartelera');
+  const localidades = await page.getByLabel('Localidad', { exact: true }).locator('option')
+    .evaluateAll((opciones) => opciones.map((opcion) => opcion.value).filter(Boolean));
+  if (localidades.length === 0) {
+    throw new Error('La cartelera no tiene funciones por venir en ninguna localidad.');
+  }
+
+  return localidades[0];
+}
+
+/**
  * Los lugares libres de la ficha abierta, recién pedidos al servidor: se recarga para no leer el
  * número que el componente LugaresLibres todavía no actualizó.
  */

@@ -381,7 +381,7 @@ En cada PR y en cada push a `main` o a `dev` (`.github/workflows/ci.yml`):
 - **JavaScript:** ESLint con las reglas recomendadas sobre `estaticos/js` (IC-447), que encuentran errores y no cuestiones de estilo: un método repetido en una clase, un nombre que no existe, una variable que sobra. Reemplaza al `node --check` de antes, que sólo veía la sintaxis. En local: `npm ci && npm run js`.
 - **Secretos:** gitleaks sobre todo el historial, como en el back.
 
-Cuando la CI pasa en un push a `main` o a `dev`, `.github/workflows/cd.yml` publica el cambio en el servidor de esa rama, con el mismo script que el back. Cada subtarea sale de `dev` y su PR apunta ahí; a producción llega por un PR de `dev` a `main` (README del back, «Ramas y entornos» y «Despliegue continuo»).
+Cuando la CI pasa en un push a `main` o a `dev`, su último trabajo llama a `.github/workflows/cd.yml`, que publica el cambio en el servidor de esa rama, con el mismo script que el back. Cada subtarea sale de `dev` y su PR apunta ahí; a producción llega por un PR de `dev` a `main` (README del back, «Ramas y entornos» y «Despliegue continuo»).
 
 Después de publicar `dev`, el CD corre las pruebas de punta a punta contra ese sitio
 (`.github/workflows/e2e.yml`, también a mano desde Actions → E2E). El environment `desarrollo` de
