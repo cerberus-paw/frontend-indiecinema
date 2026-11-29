@@ -1,7 +1,7 @@
 // Casos U-1 a U-5 de e2e/casos.md: las últimas búsquedas, que viven en el localStorage del
 // navegador. Cómo se lee cada búsqueda lo prueba PHPUnit. Cada prueba arranca con el navegador
 // vacío (Playwright abre un contexto nuevo).
-import { testSinSesion as test, expect } from '../ayudas.js';
+import { testSinSesion as test, expect, localidadConFunciones } from '../ayudas.js';
 
 const seccion = (page) => page.getByRole('region', { name: 'Últimas búsquedas' });
 const busquedas = (page) => seccion(page).getByRole('listitem');
@@ -37,15 +37,17 @@ test('U-2 · lo que se busca mientras se escribe no se guarda; al salir del camp
 });
 
 test('U-3 · una búsqueda guardada se vuelve a hacer con sus filtros en el formulario', async ({ page }) => {
-  await page.goto('/cartelera?localidad=Luj%C3%A1n');
+  const localidad = await localidadConFunciones(page);
+  await page.goto(`/cartelera?${new URLSearchParams({ localidad })}`);
   await page.goto('/cartelera');
   await page.evaluate(() => { window.sinRecargar = true; });
 
-  await busquedas(page).getByRole('link', { name: 'Luján' }).click();
+  await busquedas(page).getByRole('link', { name: localidad }).click();
 
-  await expect(page).toHaveURL(/\/cartelera\?localidad=Luj%C3%A1n$/);
+  await expect(page).toHaveURL((url) => url.pathname === '/cartelera'
+    && [...url.searchParams.keys()].join() === 'localidad' && url.searchParams.get('localidad') === localidad);
   await esperarResultados(page);
-  await expect(page.getByLabel('Localidad', { exact: true })).toHaveValue('Luján');
+  await expect(page.getByLabel('Localidad', { exact: true })).toHaveValue(localidad);
   expect(await page.evaluate(() => window.sinRecargar === true), 'la página no se tenía que recargar').toBe(true);
 });
 
