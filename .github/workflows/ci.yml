@@ -13,10 +13,11 @@ on:
 permissions:
   contents: read
 
-# Un push nuevo al mismo PR cancela la corrida anterior, que ya no sirve.
+# Un push nuevo al mismo PR cancela la corrida anterior, que ya no sirve. En main y en dev no:
+# la corrida termina desplegando, y cortarla a mitad de una migración es peor que esperar.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   secretos:
@@ -241,3 +242,16 @@ jobs:
       - name: Correr las pruebas
         working-directory: backend-indiecinema/${{ matrix.paquete }}
         run: composer pruebas
+
+  # Si todo lo anterior pasó en un push a main o a dev, publica esa versión en su servidor (cd.yml).
+  # Va dentro de la CI y no en un workflow aparte para que la corrida quede con la rama y el commit
+  # que se despliegan.
+  cd:
+    name: CD
+    needs: [secretos, javascript, css, plantillas, cambios, pruebas]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/cd.yml
+    # El CD le pasa los secretos a las pruebas de punta a punta, que son otro workflow reutilizable.
+    secrets: inherit
